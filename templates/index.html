@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 AI Predictor 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #e10600;
+            --dark-red: #a00400;
+            --black: #080808;
+            --dark: #111111;
+            --card: #1a1a1a;
+            --card2: #222222;
+            --border: #2a2a2a;
+            --text: #ffffff;
+            --text-muted: #888888;
+            --text-dim: #444444;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --bronze: #cd7f32;
+            --green: #00d2be;
+            --dnf: #ff4444;
+            --dns: #ff8800;
+            --dsq: #cc00ff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+        .header { background: var(--dark); border-bottom: 3px solid var(--red); padding: 0 20px; position: sticky; top: 0; z-index: 100; }
+        .header-inner { max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 38px; height: 38px; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .logo-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .logo-text { font-size: 1rem; font-weight: 800; letter-spacing: -0.5px; }
+        .logo-text span { color: var(--red); }
+        .season-badge { background: var(--red); color: white; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; letter-spacing: 0.8px; }
+
+        .nav { background: var(--dark); border-bottom: 1px solid var(--border); padding: 0 20px; position: sticky; top: 56px; z-index: 99; }
+        .nav-inner { max-width: 480px; margin: 0 auto; display: flex; }
+        .nav-tab { flex: 1; padding: 13px 8px; text-align: center; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; letter-spacing: 0.5px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .nav-tab.active { color: var(--red); border-bottom-color: var(--red); }
+        .nav-tab:hover { color: var(--text); }
+        .nav-tab svg { width: 14px; height: 14px; }
+
+        .page { display: none; }
+        .page.active { display: block; }
+        .content { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+        .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .section-title { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: var(--text-muted); white-space: nowrap; }
+        .section-line { flex: 1; height: 1px; background: var(--border); }
+
+        .race-selector { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; max-height: 340px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--red) var(--card); padding-right: 2px; }
+        .race-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.15s; }
+        .race-item:hover { border-color: #444; background: var(--card2); }
+        .race-item.selected { border-color: var(--red); background: #140000; }
+        .race-round { font-size: 0.65rem; font-weight: 800; color: var(--text-dim); min-width: 28px; letter-spacing: 0.3px; }
+        .race-item.selected .race-round { color: var(--red); }
+        .race-info { flex: 1; min-width: 0; }
+        .race-name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .race-country { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+        .race-meta { text-align: right; flex-shrink: 0; }
+        .race-date { font-size: 0.68rem; color: var(--text-dim); margin-bottom: 4px; }
+        .race-status { font-size: 0.6rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; display: inline-block; }
+        .status-upcoming { background: #0a1f0a; color: var(--green); border: 1px solid #003300; }
+        .status-done { background: #1a1a1a; color: var(--text-dim); border: 1px solid var(--border); }
+
+        .action-btn { width: 100%; padding: 13px; background: var(--red); color: white; border: none; border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; letter-spacing: 0.8px; transition: all 0.2s; margin-bottom: 20px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Inter', sans-serif; }
+        .action-btn:hover { background: var(--dark-red); transform: translateY(-1px); }
+        .action-btn:active { transform: translateY(0); }
+        .action-btn:disabled { background: #1e1e1e; color: var(--text-dim); border: 1px solid var(--border); cursor: not-allowed; transform: none; }
+        .action-btn.results-btn { background: transparent; color: var(--green); border: 1px solid #004433; }
+        .action-btn.results-btn:hover { background: #001a0e; }
+
+        .result-header { background: var(--card); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; border-left: 3px solid var(--red); }
+        .result-header.actual { border-left-color: var(--green); }
+        .result-race-name { font-size: 1rem; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 3px; }
+        .result-meta { display: flex; align-items: center; gap: 8px; }
+        .result-subtitle { font-size: 0.72rem; color: var(--text-muted); }
+        .tag { display: inline-flex; align-items: center; gap: 3px; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .tag-ai { background: #001233; color: #4488ff; border: 1px solid #002266; }
+        .tag-actual { background: #001a0e; color: var(--green); border: 1px solid #003322; }
+        .result-toggle { display: flex; gap: 4px; background: var(--dark); border: 1px solid var(--border); border-radius: 8px; padding: 3px; margin-top: 10px; width: fit-content; }
+        .toggle-btn { background: transparent; border: none; color: var(--text-muted); padding: 6px 14px; border-radius: 6px; font-family: inherit; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+        .toggle-btn.active { background: var(--red); color: white; }
+        .toggle-btn:not(.active):hover { color: var(--text); }
+
+        .driver-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; display: flex; align-items: center; gap: 11px; margin-bottom: 5px; transition: background 0.15s; }
+        .driver-card:hover { background: var(--card2); }
+        .driver-card.podium-1 { border-color: #3a2e00; background: #130f00; }
+        .driver-card.podium-2 { border-color: #2a2a2a; background: #111111; }
+        .driver-card.podium-3 { border-color: #2a1800; background: #110900; }
+        .driver-card.dnf-card { opacity: 0.6; }
+        .driver-card.dns-card { opacity: 0.5; }
+        .driver-card.dsq-card { opacity: 0.55; border-color: #2a0033; }
+
+        .pos-badge { width: 34px; height: 34px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; flex-shrink: 0; }
+        .pos-1 { background: #1e1600; color: var(--gold); }
+        .pos-2 { background: #191919; color: var(--silver); }
+        .pos-3 { background: #1a0f00; color: var(--bronze); }
+        .pos-points { background: #001810; color: var(--green); }
+        .pos-other { background: #1a1a1a; color: var(--text-muted); }
+
+        .team-bar { width: 3px; border-radius: 2px; flex-shrink: 0; }
+        .driver-details { flex: 1; min-width: 0; }
+        .driver-fullname { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .driver-team { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+        .driver-right { text-align: right; flex-shrink: 0; }
+        .top3-prob { font-size: 0.78rem; font-weight: 700; color: var(--green); }
+        .points-val { font-size: 0.78rem; font-weight: 700; color: var(--gold); }
+
+        .status-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 0.62rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-dnf { background: #2a0000; color: var(--dnf); border: 1px solid #440000; }
+        .badge-dns { background: #2a1800; color: var(--dns); border: 1px solid #442200; }
+        .badge-dsq { background: #1a0022; color: var(--dsq); border: 1px solid #330044; }
+
+        .standings-table { background: var(--card); border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+        .standings-row { display: flex; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--border); gap: 10px; transition: background 0.15s; }
+        .standings-row:last-child { border-bottom: none; }
+        .standings-row:hover { background: var(--card2); }
+        .standings-row.leader { border-left: 2px solid var(--red); }
+        .stand-pos { font-size: 0.78rem; font-weight: 800; color: var(--text-dim); width: 20px; text-align: center; }
+        .stand-pos.p1 { color: var(--gold); }
+        .stand-pos.p2 { color: var(--silver); }
+        .stand-pos.p3 { color: var(--bronze); }
+        .stand-name { font-size: 0.87rem; font-weight: 600; }
+        .stand-team { font-size: 0.7rem; color: var(--text-muted); margin-top: 1px; }
+        .stand-pts { font-size: 0.87rem; font-weight: 800; }
+        .pts-label { font-size: 0.58rem; color: var(--text-dim); margin-left: 2px; font-weight: 600; }
+        .gap-text { font-size: 0.62rem; color: var(--text-dim); margin-top: 2px; }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: var(--card); border-radius: 10px; padding: 14px; border: 1px solid var(--border); }
+        .stat-label { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+        .stat-value { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.5px; }
+        .stat-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 3px; }
+
+        .loading { text-align: center; color: var(--text-muted); padding: 32px 20px; font-size: 0.82rem; }
+        .spinner { width: 24px; height: 24px; border: 2px solid var(--border); border-top-color: var(--red); border-radius: 50%; margin: 0 auto 12px; animation: spin 0.75s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error { color: var(--red); padding: 16px; font-size: 0.82rem; background: #0f0000; border-radius: 10px; border: 1px solid #2a0000; display: flex; align-items: center; gap: 8px; }
+
+        .legend { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.65rem; color: var(--text-muted); }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-inner">
+        <div class="logo">
+            <div class="logo-icon"><img src="{{ url_for('static', filename='logo.png') }}" alt="Logo"></div>
+            <div class="logo-text">AI <span>Predictor</span></div>
+        </div>
+        <div class="season-badge">2026 SEASON</div>
+    </div>
+</div>
+
+<div class="nav">
+    <div class="nav-inner">
+        <div class="nav-tab active" onclick="showPage('predict', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            Predict
+        </div>
+        <div class="nav-tab" onclick="showPage('drivers', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Drivers
+        </div>
+        <div class="nav-tab" onclick="showPage('constructors', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            Teams
+        </div>
+    </div>
+</div>
+
+<!-- PREDICT PAGE -->
+<div class="page active" id="page-predict">
+    <div id="nextRaceBanner" style="background:linear-gradient(135deg,#1a0000 0%,#2a0500 50%,#111 100%);border-bottom:1px solid #2a2a2a;padding:16px 20px;display:none">
+    <div style="max-width:480px;margin:0 auto">
+        <div style="font-size:0.6rem;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px">Next Race</div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+            <div style="flex:1;min-width:0">
+                <div id="bannerRaceName" style="font-size:1.1rem;font-weight:900;letter-spacing:-0.5px;margin-bottom:2px"></div>
+                <div id="bannerCountry" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:10px"></div>
+                <div id="bannerDate" style="font-size:0.72rem;color:var(--text-muted)"></div>
+            </div>
+            <div style="text-align:center;flex-shrink:0">
+                <div style="font-size:0.55rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Race In</div>
+                <div id="countdown" style="display:flex;gap:6px">
+                    <div style="text-align:center">
+                        <div id="countDays" style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;padding:6px 8px;font-size:1.2rem;font-weight:900;min-width:36px;color:var(--red)">--</div>
+                        <div style="font-size:0.5rem;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px">Days</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div id="countHours" style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;padding:6px 8px;font-size:1.2rem;font-weight:900;min-width:36px;color:var(--text)">--</div>
+                        <div style="font-size:0.5rem;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px">Hrs</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div id="countMins" style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;padding:6px 8px;font-size:1.2rem;font-weight:900;min-width:36px;color:var(--text)">--</div>
+                        <div style="font-size:0.5rem;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px">Mins</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div id="countSecs" style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;padding:6px 8px;font-size:1.2rem;font-weight:900;min-width:36px;color:var(--text)">--</div>
+                        <div style="font-size:0.5rem;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px">Secs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <div class="content">
+        <div class="section-header">
+            <div class="section-title">2026 Race Calendar</div>
+            <div class="section-line"></div>
+        </div>
+        <div class="race-selector" id="raceSelector">
+            <div class="loading"><div class="spinner"></div>Loading race calendar...</div>
+        </div>
+        <button class="action-btn" id="actionBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1"/><path d="m5.1 8-2.9-.8"/><path d="M14 4.1 12 6"/><path d="m6 12-1.9 2"/></svg>
+            Select a Race
+        </button>
+        <div id="raceResult"></div>
+    </div>
+</div>
+
+<!-- DRIVERS PAGE -->
+<div class="page" id="page-drivers">
+    <div class="content">
+        <div class="stats-grid" id="driverStats"></div>
+        <div class="section-header">
+            <div class="section-title">Driver Championship</div>
+            <div class="section-line"></div>
+        </div>
+        <div class="standings-table" id="driverStandings">
+            <div class="loading"><div class="spinner"></div>Loading standings...</div>
+        </div>
+    </div>
+</div>
+
+<!-- CONSTRUCTORS PAGE -->
+<div class="page" id="page-constructors">
+    <div class="content">
+        <div class="stats-grid" id="teamStats"></div>
+        <div class="section-header">
+            <div class="section-title">Constructor Championship</div>
+            <div class="section-line"></div>
+        </div>
+        <div class="standings-table" id="constructorStandings">
+            <div class="loading"><div class="spinner"></div>Loading standings...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const TRACK_OUTLINES = {
+    'Australian Grand Prix': 'australia',
+    'Chinese Grand Prix': 'china',
+    'Japanese Grand Prix': 'japan',
+    'Miami Grand Prix': 'miami',
+    'Canadian Grand Prix': 'canada',
+    'Monaco Grand Prix': 'monaco',
+    'Spanish Grand Prix': 'spain',
+    'Austrian Grand Prix': 'austria',
+    'British Grand Prix': 'britain',
+    'Belgian Grand Prix': 'belgium',
+    'Hungarian Grand Prix': 'hungary',
+    'Dutch Grand Prix': 'netherlands',
+    'Italian Grand Prix': 'italy',
+    'Azerbaijan Grand Prix': 'azerbaijan',
+    'Singapore Grand Prix': 'singapore',
+    'United States Grand Prix': 'usa',
+    'Mexico City Grand Prix': 'mexico',
+    'São Paulo Grand Prix': 'brazil',
+    'Las Vegas Grand Prix': 'lasvegas',
+    'Qatar Grand Prix': 'qatar',
+    'Abu Dhabi Grand Prix': 'abudhabi',
+};
+    let selectedRound = null;
+    let selectedRaceName = null;
+    let selectedIsPast = false;
+
+    const TEAM_COLORS = {
+        'Mercedes': '#00d2be',
+        'Ferrari': '#e8002d',
+        'McLaren': '#ff8000',
+        'Red Bull Racing': '#3671c6',
+        'Aston Martin': '#358c75',
+        'Alpine': '#ff87bc',
+        'Williams': '#64c4ff',
+        'Racing Bulls': '#6692ff',
+        'Haas F1 Team': '#b6babd',
+        'Cadillac': '#dddddd',
+        'Audi': '#f50537',
+    };
+
+    function getTeamColor(team) {
+        for (const [key, color] of Object.entries(TEAM_COLORS)) {
+            if (team && team.includes(key)) return color;
+        }
+        return '#555555';
+    }
+
+    function getStatusInfo(status) {
+        if (!status) return null;
+        const s = status.toString().trim().toUpperCase();
+        if (s === 'DISQUALIFIED' || s === 'DSQ' || s.includes('DISQ')) {
+            return { type: 'dsq', label: 'DSQ', title: 'Disqualified' };
+        }
+        if (s === 'WITHDREW' || s === 'DNS' || s.includes('DID NOT START') || s.includes('NOT STARTED')) {
+            return { type: 'dns', label: 'DNS', title: 'Did Not Start' };
+        }
+        if (s.includes('FINISHED') || s.includes('LAP')) return null;
+        return { type: 'dnf', label: 'DNF', title: status };
+    }
+
+    function svgIcon(type) {
+        const icons = {
+            trophy: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 9a6 6 0 0 0 12 0"/><line x1="12" y1="15" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/><path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/></svg>`,
+            medal: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="14" r="7"/><polyline points="7.2 7.2 2 2 22 2 16.8 7.2"/></svg>`,
+            award: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+            xcircle: `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+            minuscircle: `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+            ban: `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>`,
+            checkcircle: `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+            barchart: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+            cpu: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>`,
+            alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+            usercheck: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>`,
+            star: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+            flag: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="15" x2="4" y2="22"/><path d="M4 15l4-8 4 4 4-6 4 10z"/></svg>`,
+            trending: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+        };
+        return icons[type] || '';
+    }
+
+    function showPage(page, tab) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('page-' + page).classList.add('active');
+        tab.classList.add('active');
+    }
+
+    async function loadRaces() {
+        try {
+            const res = await fetch('/races');
+            const data = await res.json();
+            renderRaces(data.races);
+            showNextRaceBanner(data.races);
+        } catch (e) {
+            document.getElementById('raceSelector').innerHTML = `<div class="error">${svgIcon('alert')} Could not load race calendar</div>`;
+        }
+    }
+
+    function renderRaces(races) {
+        const today = new Date();
+        let html = '';
+        races.forEach(race => {
+            const raceDate = new Date(race.date);
+            const isPast = raceDate < today;
+            const dateStr = raceDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+            html += `<div class="race-item" onclick="selectRace(${race.round}, '${race.name.replace(/'/g, "\\'")}', ${isPast}, this)">
+                <div class="race-round">R${String(race.round).padStart(2, '0')}</div>
+                <div class="race-info">
+                   <div class="race-name">${race.name}</div>
+                    <div class=<"race-country">${race.country}</div>
+                </div>
+                <div class="race-meta">
+                    <div class="race-date">${dateStr}</div>
+                    <div class="race-status ${isPast ? 'status-done' : 'status-upcoming'}">${isPast ? 'Completed' : 'Upcoming'}</div>
+                </div>
+            </div>`;
+        });
+        document.getElementById('raceSelector').innerHTML = html;
+    }
+
+    function selectRace(round, name, isPast, el) {
+        document.querySelectorAll('.race-item').forEach(r => r.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedRound = round;
+        selectedRaceName = name;
+        selectedIsPast = isPast;
+        document.getElementById('raceResult').innerHTML = '';
+        const btn = document.getElementById('actionBtn');
+        btn.disabled = false;
+        if (isPast) {
+            btn.className = 'action-btn results-btn';
+            btn.innerHTML = `${svgIcon('barchart')} View Official Results`;
+            btn.onclick = () => loadResults(round, name);
+        } else {
+            btn.className = 'action-btn';
+            btn.innerHTML = `${svgIcon('cpu')} Generate AI Prediction`;
+            btn.onclick = () => predict();
+        }
+    }
+async function switchResultView(round, name, view) {
+            if (view === 'sprint') {
+                await loadSprintResults(round, name);
+            } else {
+                await loadResults(round, name);
+            }
+        }
+
+        async function loadSprintResults(round, name) {
+            document.getElementById('raceResult').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            try {
+                const res = await fetch(`/sprint_results/${round}`);
+                const data = await res.json();
+                if (data.error || !data.has_sprint) {
+                    document.getElementById('raceResult').innerHTML = `<div class="error">${svgIcon('alert')} No sprint data available for this round.</div>`;
+                    return;
+                }
+                let html = `<div class="result-header actual">
+                    <div class="result-race-name">${name}</div>
+                    <div class="result-meta">
+                        <div class="result-subtitle">Sprint Race Results</div>
+                        <span class="tag tag-actual">${svgIcon('checkcircle')} Actual</span>
+                    </div>
+                    <div class="result-toggle">
+                        <button class="toggle-btn" data-view="race" onclick="switchResultView(${round}, '${name.replace(/'/g, "\\'")}', 'race')">Race</button>
+                        <button class="toggle-btn active" data-view="sprint" onclick="switchResultView(${round}, '${name.replace(/'/g, "\\'")}', 'sprint')">Sprint</button>
+                    </div>
+                </div>`;
+                data.results.forEach(p => {
+                    const podiumClass = p.position <= 3 ? `podium-${p.position}` : '';
+                    html += `<div class="driver-card ${podiumClass}">
+                        <div class="position-badge">${p.position}</div>
+                        <div class="driver-info">
+                            <div class="driver-name">${p.driver}</div>
+                            <div class="driver-team">${p.team}</div>
+                        </div>
+                        <div class="driver-points">${p.points}<span>PTS</span></div>
+                    </div>`;
+                });
+                document.getElementById('raceResult').innerHTML = html;
+            } catch (err) {
+                document.getElementById('raceResult').innerHTML = `<div class="error">${svgIcon('alert')} Error loading sprint results.</div>`;
+            }
+        }
+    async function loadResults(round, name) {
+        document.getElementById('raceResult').innerHTML = '<div class="loading"><div class="spinner"></div>Loading official results...</div>';
+        try {
+            const res = await fetch(`/results/${round}`);
+            const data = await res.json();
+            if (data.error) {
+                document.getElementById('raceResult').innerHTML = `<div class="error">${svgIcon('alert')} ${data.error}</div>`;
+                return;
+            }
+            let html = `<div class="result-header actual">
+                <div class="result-race-name">${name}</div>
+                <div class="result-meta">
+                    <div class="result-subtitle">Official Race Results</div>
+                    <span class="tag tag-actual">${svgIcon('checkcircle')} Actual</span>
+                </div>
+                <div class="result-toggle" id="resultToggle" style="display:none;">
+        <button class="toggle-btn active" data-view="race" onclick="switchResultView(${round}, '${name}', 'race')">Race</button>
+        <button class="toggle-btn" data-view="sprint" onclick="switchResultView(${round}, '${name}', 'sprint')">Sprint</button>
+    </div>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#ff4444"></div>DNF — Did Not Finish</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#ff8800"></div>DNS — Did Not Start</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#cc00ff"></div>DSQ — Disqualified</div>
+            </div>`;
+
+            data.results.forEach(p => {
+                const statusInfo = getStatusInfo(p.status);
+                const cardClass = statusInfo ? `driver-card ${statusInfo.type}-card` : `driver-card ${p.position <= 3 ? 'podium-' + p.position : ''}`;
+                const posClass = p.position === 1 ? 'pos-1' : p.position === 2 ? 'pos-2' : p.position === 3 ? 'pos-3' : p.position <= 10 ? 'pos-points' : 'pos-other';
+                const teamColor = getTeamColor(p.team);
+
+                let posContent = p.position;
+                if (p.position === 1) posContent = svgIcon('trophy');
+                else if (p.position === 2) posContent = svgIcon('medal');
+                else if (p.position === 3) posContent = svgIcon('award');
+
+                let rightContent = '';
+                if (statusInfo) {
+                    const statusIcon = statusInfo.type === 'dsq' ? svgIcon('ban') : statusInfo.type === 'dns' ? svgIcon('minuscircle') : svgIcon('xcircle');
+                    rightContent = `<span class="status-badge badge-${statusInfo.type}">${statusIcon} ${statusInfo.label}</span>
+                    <div style="font-size:0.6rem;color:var(--text-dim);margin-top:3px">${statusInfo.title !== statusInfo.label ? statusInfo.title.substring(0, 18) : ''}</div>`;
+                } else if (p.points > 0) {
+                    rightContent = `<div class="points-val">${p.points}</div><div style="font-size:0.6rem;color:var(--text-dim)">PTS</div>`;
+                }
+
+                html += `<div class="${cardClass}">
+                    <div class="pos-badge ${posClass}">${posContent}</div>
+                    <div class="team-bar" style="background:${teamColor};height:34px"></div>
+                    <div class="driver-details">
+                        <div class="driver-fullname">${p.driver}</div>
+                        <div class="driver-team">${p.team}</div>
+                    </div>
+                    <div class="driver-right">${rightContent}</div>
+                </div>`;
+            });
+            document.getElementById('raceResult').innerHTML = html;
+            // Check if this round has a sprint, show toggle if yes
+                try {
+                    const sprintCheck = await fetch(`/sprint_results/${round}`);
+                    const sprintData = await sprintCheck.json();
+                    if (sprintData.has_sprint) {
+                        const toggle = document.getElementById('resultToggle');
+                        if (toggle) toggle.style.display = 'flex';
+                    }
+                } catch (err) {
+                    // No sprint for this round, that's fine
+                }
+        } catch (e) {
+            document.getElementById('raceResult').innerHTML = `<div class="error">${svgIcon('alert')} Could not load results</div>`;
+        }
+    }
+
+    async function predict() {
+        if (!selectedRound) return;
+        document.getElementById('raceResult').innerHTML = '<div class="loading"><div class="spinner"></div>Generating AI prediction...</div>';
+        try {
+            const res = await fetch(`/predict/${selectedRound}`);
+            const data = await res.json();
+            if (data.error) {
+                document.getElementById('raceResult').innerHTML = `<div class="error">${svgIcon('alert')} ${data.error}</div>`;
+                return;
+            }
+            let html = `<div class="result-header">
+                <div class="result-race-name">${selectedRaceName}</div>
+                <div class="result-meta">
+                    <div class="result-subtitle">AI Predicted Race Order</div>
+                    <span class="tag tag-ai">${svgIcon('cpu')} AI</span>
+                </div>
+            </div>`;
+
+            data.prediction.forEach(p => {
+                const podiumClass = p.position <= 3 ? `podium-${p.position}` : '';
+                const posClass = p.position === 1 ? 'pos-1' : p.position === 2 ? 'pos-2' : p.position === 3 ? 'pos-3' : p.position <= 10 ? 'pos-points' : 'pos-other';
+                const teamColor = getTeamColor(p.team);
+
+                let posContent = p.position;
+                if (p.position === 1) posContent = svgIcon('trophy');
+                else if (p.position === 2) posContent = svgIcon('medal');
+                else if (p.position === 3) posContent = svgIcon('award');
+
+                const rightContent = p.position <= 3
+                    ? `<div class="top3-prob">${p.confidence}</div><div style="font-size:0.6rem;color:var(--text-dim)">Podium prob.</div>`
+                    : `<div style="font-size:0.72rem;color:var(--text-dim);font-weight:600">P${p.position}</div>`;
+
+                html += `<div class="driver-card ${podiumClass}">
+                    <div class="pos-badge ${posClass}">${posContent}</div>
+                    <div class="team-bar" style="background:${teamColor};height:34px"></div>
+                    <div class="driver-details">
+                        <div class="driver-fullname">${p.driver}</div>
+                        <div class="driver-team">${p.team}</div>
+                    </div>
+                    <div class="driver-right">${rightContent}</div>
+                </div>`;
+            });
+            document.getElementById('raceResult').innerHTML = html;
+        } catch (e) {
+            document.getElementById('raceResult').innerHTML = `<div class="error">${svgIcon('alert')} Prediction failed. Make sure model is trained!</div>`;
+        }
+    }
+
+    async function loadStandings() {
+        try {
+            const res = await fetch('/standings');
+            const data = await res.json();
+            if (data.error) {
+                document.getElementById('driverStandings').innerHTML = `<div class="error">${svgIcon('alert')} ${data.error}</div>`;
+                document.getElementById('constructorStandings').innerHTML = `<div class="error">${svgIcon('alert')} ${data.error}</div>`;
+                return;
+            }
+            renderDriverStandings(data.drivers);
+            renderConstructorStandings(data.constructors);
+        } catch (e) {
+            document.getElementById('driverStandings').innerHTML = `<div class="error">${svgIcon('alert')} Could not load standings</div>`;
+        }
+    }
+
+    function renderDriverStandings(drivers) {
+        if (!drivers || drivers.length === 0) return;
+        const leader = drivers[0];
+        document.getElementById('driverStats').innerHTML = `
+            <div class="stat-card">
+                <div class="stat-label">${svgIcon('usercheck')} Championship Leader</div>
+                <div class="stat-value" style="font-size:1.1rem">${leader.FullName.split(' ').pop()}</div>
+                <div class="stat-sub">${leader.TeamName}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">${svgIcon('star')} Leader Points</div>
+                <div class="stat-value">${leader.Points}</div>
+                <div class="stat-sub">Championship pts</div>
+            </div>`;
+
+        let html = '';
+        drivers.forEach((d, i) => {
+            const pos = i + 1;
+            const posClass = pos === 1 ? 'p1' : pos === 2 ? 'p2' : pos === 3 ? 'p3' : '';
+            const teamColor = getTeamColor(d.TeamName);
+            const gap = pos === 1 ? '' : `${leader.Points - d.Points} pts behind`;
+            html += `<div class="standings-row ${pos === 1 ? 'leader' : ''}">
+                <div class="stand-pos ${posClass}">${pos}</div>
+                <div class="team-bar" style="background:${teamColor};height:30px"></div>
+                <div style="flex:1;min-width:0">
+                    <div class="stand-name">${d.FullName}</div>
+                    <div class="stand-team">${d.TeamName}</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="stand-pts">${d.Points}<span class="pts-label">PTS</span></div>
+                    ${gap ? `<div class="gap-text">${gap}</div>` : ''}
+                </div>
+            </div>`;
+        });
+        document.getElementById('driverStandings').innerHTML = html;
+    }
+
+    function renderConstructorStandings(constructors) {
+        if (!constructors || constructors.length === 0) return;
+        const leader = constructors[0];
+        document.getElementById('teamStats').innerHTML = `
+            <div class="stat-card">
+                <div class="stat-label">${svgIcon('flag')} Leading Constructor</div>
+                <div class="stat-value" style="font-size:1.1rem">${leader.TeamName.split(' ')[0]}</div>
+                <div class="stat-sub">${leader.TeamName}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">${svgIcon('trending')} Team Points</div>
+                <div class="stat-value">${leader.Points}</div>
+                <div class="stat-sub">Championship pts</div>
+            </div>`;
+
+        let html = '';
+        constructors.forEach((c, i) => {
+            const pos = i + 1;
+            const posClass = pos === 1 ? 'p1' : pos === 2 ? 'p2' : pos === 3 ? 'p3' : '';
+            const teamColor = getTeamColor(c.TeamName);
+            const gap = pos === 1 ? '' : `${leader.Points - c.Points} pts behind`;
+            html += `<div class="standings-row ${pos === 1 ? 'leader' : ''}">
+                <div class="stand-pos ${posClass}">${pos}</div>
+                <div class="team-bar" style="background:${teamColor};height:30px"></div>
+                <div style="flex:1">
+                    <div class="stand-name">${c.TeamName}</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="stand-pts">${c.Points}<span class="pts-label">PTS</span></div>
+                    ${gap ? `<div class="gap-text">${gap}</div>` : ''}
+                </div>
+            </div>`;
+        });
+        document.getElementById('constructorStandings').innerHTML = html;
+    }
+let countdownInterval = null;
+
+function startCountdown(raceDate) {
+    if (countdownInterval) clearInterval(countdownInterval);
+    function update() {
+        const now = new Date();
+        const diff = raceDate - now;
+        if (diff <= 0) {
+            clearInterval(countdownInterval);
+            return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diff % (1000 * 60)) / 1000);
+        document.getElementById('countDays').textContent = String(days).padStart(2, '0');
+        document.getElementById('countHours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('countMins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('countSecs').textContent = String(secs).padStart(2, '0');
+    }
+    update();
+    countdownInterval = setInterval(update, 1000);
+}
+
+function showNextRaceBanner(races) {
+    const today = new Date();
+    const nextRace = races.find(r => new Date(r.date) > today);
+    if (!nextRace) return;
+    const raceDate = new Date(nextRace.date);
+    const banner = document.getElementById('nextRaceBanner');
+    if (!banner) return;
+    banner.style.display = 'block';
+    document.getElementById('bannerRaceName').textContent = nextRace.name;
+    document.getElementById('bannerCountry').textContent = nextRace.country;
+    document.getElementById('bannerDate').textContent = raceDate.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    startCountdown(raceDate);
+}
+    loadRaces();
+    loadStandings();
+</script>
+</body>
+</html>
